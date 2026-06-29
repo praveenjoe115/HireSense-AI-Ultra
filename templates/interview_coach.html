@@ -1,0 +1,119 @@
+{% extends "base.html" %}
+{% block title %}Interview Coach — HireSense AI{% endblock %}
+{% block content %}
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-label">Overview</div>
+            <a href="/dashboard" class="sidebar-link"><span class="icon">📊</span> Dashboard</a>
+        </div>
+        <div class="sidebar-section">
+            <div class="sidebar-label">AI Agents</div>
+            <a href="/resume-analyzer" class="sidebar-link"><span class="icon">📄</span> Resume Analyzer</a>
+            <a href="/interview-coach" class="sidebar-link active"><span class="icon">🎤</span> Interview Coach</a>
+            <a href="/career-roadmap" class="sidebar-link"><span class="icon">🗺️</span> Career Roadmap</a>
+            <a href="/recruiter" class="sidebar-link"><span class="icon">👔</span> Recruiter Portal</a>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="page-head">
+            <div>
+                <h1>🎤 Interview <span class="gradient-text">Coach</span></h1>
+                <p>Practice with AI that asks, listens, evaluates, and coaches you in real time.</p>
+            </div>
+        </div>
+
+        {% if not questions %}
+        <!-- Setup -->
+        <div class="card-glass" style="padding:32px">
+            <h3 style="font-size:18px;margin-bottom:24px">Configure your session</h3>
+            <form method="POST">
+                <div class="grid-3">
+                    <div class="form-group">
+                        <label class="form-label">Interview Mode</label>
+                        <select name="mode" class="form-select">
+                            {% for m in modes %}<option value="{{ m }}" style="text-transform:capitalize">{{ m|capitalize }} Round</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Company Preset</label>
+                        <select name="company" class="form-select">
+                            <option value="">General</option>
+                            {% for c in companies %}<option>{{ c }}</option>{% endfor %}
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Difficulty</label>
+                        <select name="difficulty" class="form-select">
+                            {% for d in difficulties %}<option value="{{ d }}" style="text-transform:uppercase">{{ d|upper }}</option>{% endfor %}
+                        </select>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg" style="width:100%">🚀 Start Interview</button>
+            </form>
+        </div>
+        {% else %}
+        <!-- Live Interview -->
+        <div class="grid-2">
+            <div>
+                <!-- Jarvis Avatar -->
+                <div class="card-glass" style="padding:32px;text-align:center;margin-bottom:20px">
+                    <div class="jarvis-avatar">
+                        <div class="jarvis-ring"></div>
+                        <div class="jarvis-ring r2"></div>
+                        <div class="jarvis-core"></div>
+                    </div>
+                    <h3 style="font-size:18px;margin-bottom:4px">Jarvis</h3>
+                    <p style="color:var(--text-muted);font-size:13px">Your AI Interview Coach</p>
+                    <div class="voice-wave" style="margin-top:16px">
+                        <span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                </div>
+
+                <!-- Chat -->
+                <div class="chat-window">
+                    {% for q in questions %}
+                    <div class="chat-msg">
+                        <div class="chat-avatar ai">🤖</div>
+                        <div class="chat-bubble ai">{{ q }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div>
+                <div class="card-glass" style="padding:24px">
+                    <h3 style="font-size:16px;margin-bottom:16px">Your answer</h3>
+                    <form id="answerForm" data-question="{{ questions[0] }}">
+                        <textarea class="form-control" rows="8" placeholder="Type or speak your answer..." required style="margin-bottom:16px"></textarea>
+                        <div style="display:flex;gap:12px">
+                            <button type="button" id="micBtn" class="btn btn-ghost" style="flex:1">🎤 Speak</button>
+                            <button type="submit" class="btn btn-primary" style="flex:2">Submit Answer →</button>
+                        </div>
+                    </form>
+
+                    <div id="evalOutput" style="margin-top:24px"></div>
+                </div>
+
+                <div class="card-glass" style="padding:20px;margin-top:16px">
+                    <div style="font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:12px">Live Metrics</div>
+                    <div class="progress-wrap">
+                        <div class="progress-head"><span class="lbl">Communication</span><span class="val">—</span></div>
+                        <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+                    </div>
+                    <div class="progress-wrap">
+                        <div class="progress-head"><span class="lbl">Confidence</span><span class="val">—</span></div>
+                        <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+                    </div>
+                    <div class="progress-wrap" style="margin-bottom:0">
+                        <div class="progress-head"><span class="lbl">Technical Depth</span><span class="val">—</span></div>
+                        <div class="progress-bar"><div class="progress-fill" style="width:0%"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        {% endif %}
+    </main>
+</div>
+{% endblock %}

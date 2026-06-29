@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Sign in — HireSense AI{% endblock %}
+{% block content %}
+<section style="min-height:100vh;display:flex;align-items:center;justify-content:center;padding:120px 24px 60px">
+    <div style="width:100%;max-width:440px">
+        <div style="text-align:center;margin-bottom:32px">
+            <div class="logo" style="justify-content:center;margin-bottom:20px">
+                <span class="logo-mark">⚡</span>
+                <span style="font-size:24px">HireSense<span style="color:var(--purple)">.ai</span></span>
+            </div>
+            <h1 style="font-size:28px;margin-bottom:8px">Welcome back</h1>
+            <p style="color:var(--text-dim)">Sign in to continue your career journey</p>
+        </div>
+
+        <div class="card-glass" style="padding:32px">
+            <form method="POST">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" name="email" class="form-control" required placeholder="you@company.com">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Password</label>
+                    <input type="password" name="password" class="form-control" required placeholder="••••••••">
+                </div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;font-size:13px">
+                    <label style="display:flex;align-items:center;gap:8px;color:var(--text-dim);cursor:pointer">
+                        <input type="checkbox"> Remember me
+                    </label>
+                    <a href="#" style="color:var(--purple);text-decoration:none">Forgot password?</a>
+                </div>
+                <button type="submit" class="btn btn-primary" style="width:100%">Sign in →</button>
+            </form>
+            <div style="text-align:center;margin-top:24px;font-size:14px;color:var(--text-dim)">
+                New here? <a href="/signup" style="color:var(--purple);text-decoration:none;font-weight:600">Create an account</a>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

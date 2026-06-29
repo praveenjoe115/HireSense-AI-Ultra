@@ -1,0 +1,90 @@
+{% extends "base.html" %}
+{% block title %}Career Roadmap — HireSense AI{% endblock %}
+{% block content %}
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-label">Overview</div>
+            <a href="/dashboard" class="sidebar-link"><span class="icon">📊</span> Dashboard</a>
+        </div>
+        <div class="sidebar-section">
+            <div class="sidebar-label">AI Agents</div>
+            <a href="/resume-analyzer" class="sidebar-link"><span class="icon">📄</span> Resume Analyzer</a>
+            <a href="/interview-coach" class="sidebar-link"><span class="icon">🎤</span> Interview Coach</a>
+            <a href="/career-roadmap" class="sidebar-link active"><span class="icon">🗺️</span> Career Roadmap</a>
+            <a href="/recruiter" class="sidebar-link"><span class="icon">👔</span> Recruiter Portal</a>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="page-head">
+            <div>
+                <h1>🗺️ Career <span class="gradient-text">Roadmap</span></h1>
+                <p>Get a personalized, milestone-driven path to your dream role.</p>
+            </div>
+        </div>
+
+        {% if not roadmap %}
+        <div class="card-glass" style="padding:32px">
+            <h3 style="font-size:18px;margin-bottom:8px">Choose your track</h3>
+            <p style="color:var(--text-dim);font-size:14px;margin-bottom:24px">Our AI will generate a customized roadmap with milestones, courses, projects, and certifications.</p>
+            <form method="POST">
+                <div class="grid-3" style="margin-bottom:24px">
+                    {% for t in tracks %}
+                    <label class="card-glass" style="padding:20px;cursor:pointer;display:block">
+                        <input type="radio" name="track" value="{{ t }}" style="display:none" {% if loop.first %}checked{% endif %}>
+                        <div style="font-weight:600;margin-bottom:4px">{{ t }}</div>
+                        <div style="font-size:12px;color:var(--text-muted)">Personalized learning path</div>
+                    </label>
+                    {% endfor %}
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg" style="width:100%">🧭 Generate My Roadmap</button>
+            </form>
+        </div>
+        {% else %}
+        <div style="margin-bottom:24px">
+            <h2 style="font-size:22px"><span class="gradient-text">{{ roadmap.track }}</span> Roadmap</h2>
+            <p style="color:var(--text-dim);font-size:14px">{{ roadmap.milestones|length }} milestones · ~{{ roadmap.milestones|sum(attribute='weeks') }} weeks</p>
+        </div>
+
+        <!-- Timeline -->
+        <div class="card-glass" style="padding:32px;margin-bottom:24px">
+            <div class="timeline">
+                {% for m in roadmap.milestones %}
+                <div class="timeline-item">
+                    <div class="card-glass timeline-card" style="background:transparent;border:none;padding:0">
+                        <h4>{{ m.title }}</h4>
+                        <div class="meta">⏱ {{ m.weeks }} weeks · {{ m.topics|join(' · ') }}</div>
+                        <div class="progress-bar" style="margin-top:8px">
+                            <div class="progress-fill" style="width:{{ 100 - loop.index0 * (100/roadmap.milestones|length) }}%"></div>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+
+        <div class="grid-3">
+            <div class="card-glass" style="padding:24px">
+                <h3 style="font-size:16px;margin-bottom:16px">🎯 Skill Gaps</h3>
+                {% for s in roadmap.skill_gaps %}
+                <div class="chip red" style="margin:4px 4px 4px 0">{{ s }}</div>
+                {% endfor %}
+            </div>
+            <div class="card-glass" style="padding:24px">
+                <h3 style="font-size:16px;margin-bottom:16px">📚 Recommended Courses</h3>
+                {% for c in roadmap.courses %}
+                <div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:14px">📘 {{ c }}</div>
+                {% endfor %}
+            </div>
+            <div class="card-glass" style="padding:24px">
+                <h3 style="font-size:16px;margin-bottom:16px">🚀 Projects to Build</h3>
+                {% for p in roadmap.projects %}
+                <div style="padding:8px 0;border-bottom:1px solid var(--border);font-size:14px">⚡ {{ p }}</div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </main>
+</div>
+{% endblock %}git rm -r --cached venv

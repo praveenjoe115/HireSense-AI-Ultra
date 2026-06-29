@@ -1,0 +1,141 @@
+{% extends "base.html" %}
+{% block title %}Resume Analyzer — HireSense AI{% endblock %}
+{% block content %}
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-label">Overview</div>
+            <a href="/dashboard" class="sidebar-link"><span class="icon">📊</span> Dashboard</a>
+        </div>
+        <div class="sidebar-section">
+            <div class="sidebar-label">AI Agents</div>
+            <a href="/resume-analyzer" class="sidebar-link active"><span class="icon">📄</span> Resume Analyzer</a>
+            <a href="/interview-coach" class="sidebar-link"><span class="icon">🎤</span> Interview Coach</a>
+            <a href="/career-roadmap" class="sidebar-link"><span class="icon">🗺️</span> Career Roadmap</a>
+            <a href="/recruiter" class="sidebar-link"><span class="icon">👔</span> Recruiter Portal</a>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="page-head">
+            <div>
+                <h1>📄 Resume <span class="gradient-text">Analyzer</span></h1>
+                <p>Get ATS scoring, keyword analysis, and actionable improvements in seconds.</p>
+            </div>
+        </div>
+
+        <!-- Upload -->
+        <div class="card-glass" style="padding:32px;margin-bottom:24px">
+            <form method="POST" enctype="multipart/form-data">
+                <div class="grid-2">
+                    <div>
+                        <label class="form-label">Upload your resume</label>
+                        <label class="file-drop">
+                            <input type="file" name="resume" accept=".pdf,.docx" hidden>
+                            <div class="file-drop-icon">📎</div>
+                            <div style="font-weight:600;margin-bottom:4px" class="file-drop-text">Drop PDF or DOCX here, or click to browse</div>
+                            <div style="font-size:12px;color:var(--text-muted)">Max 10MB</div>
+                        </label>
+                    </div>
+                    <div>
+                        <div class="form-group">
+                            <label class="form-label">Target role</label>
+                            <input type="text" name="target_role" class="form-control" value="Software Engineer" placeholder="e.g. Data Scientist">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width:100%">⚡ Analyze with AI</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        {% if result %}
+        <!-- Results -->
+        <div style="margin-bottom:24px">
+            <h2 style="font-size:20px;margin-bottom:4px">Analysis for <span class="gradient-text">{{ result.filename }}</span></h2>
+            <p style="color:var(--text-dim);font-size:14px">Target: {{ result.found_skills|length }} skills matched · {{ result.missing_skills|length }} gaps identified</p>
+        </div>
+
+        <!-- Score Meters -->
+        <div class="grid-3" style="margin-bottom:24px">
+            {% set meters = [
+                ("ATS Score", result.ats_score),
+                ("Resume Strength", result.strength_score),
+                ("Industry Match", result.industry_match),
+                ("Job Match", result.job_match)
+            ] %}
+            {% for label, score in meters %}
+            <div class="card-glass" style="padding:24px;text-align:center">
+                <svg width="0" height="0"><defs><linearGradient id="meterGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#8B5CF6"/><stop offset="100%" stop-color="#38BDF8"/></linearGradient></defs></svg>
+                <div class="score-meter" data-score="{{ score }}">
+                    <svg width="180" height="180" viewBox="0 0 180 180">
+                        <circle class="score-meter-bg" cx="90" cy="90" r="70"/>
+                        <circle class="score-meter-fg" cx="90" cy="90" r="70"/>
+                    </svg>
+                    <div class="score-meter-value">
+                        <div class="num gradient-text">{{ "%.0f"|format(score) }}</div>
+                        <div class="lbl">{{ label }}</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Summary -->
+        <div class="card-glass" style="padding:24px;margin-bottom:24px;border-left:3px solid var(--purple)">
+            <div style="font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">AI Summary</div>
+            <p style="font-size:15px;line-height:1.7">{{ result.summary }}</p>
+        </div>
+
+        <div class="grid-2">
+            <!-- Missing Skills -->
+            <div class="card-glass" style="padding:24px">
+                <h3 style="font-size:16px;margin-bottom:16px">🎯 Missing Skills</h3>
+                {% for s in result.missing_skills %}
+                <div class="chip red" style="margin:4px 4px 4px 0">{{ s }}</div>
+                {% else %}<p style="color:var(--text-muted);font-size:14px">None detected.</p>{% endfor %}
+            </div>
+
+            <!-- Missing Keywords -->
+            <div class="card-glass" style="padding:24px">
+                <h3 style="font-size:16px;margin-bottom:16px">🔑 Missing Keywords</h3>
+                {% for k in result.missing_keywords %}
+                <div class="chip yellow" style="margin:4px 4px 4px 0">{{ k }}</div>
+                {% else %}<p style="color:var(--text-muted);font-size:14px">None detected.</p>{% endfor %}
+            </div>
+
+            <!-- Grammar -->
+            <div class="card-glass" style="padding:24px">
+                <h3 style="font-size:16px;margin-bottom:16px">✍️ Grammar Issues</h3>
+                {% for g in result.grammar_issues %}
+                <div style="padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;color:var(--text-dim)">• {{ g }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Formatting -->
+            <div class="card-glass" style="padding:24px">
+                <h3 style="font-size:16px;margin-bottom:16px">📐 Formatting Issues</h3>
+                {% for f in result.formatting_issues %}
+                <div style="padding:10px 0;border-bottom:1px solid var(--border);font-size:14px;color:var(--text-dim)">• {{ f }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Suggested Skills -->
+            <div class="card-glass" style="padding:24px">
+                <h3 style="font-size:16px;margin-bottom:16px">💡 Suggested Skills</h3>
+                {% for s in result.suggested_skills %}
+                <div class="chip blue" style="margin:4px 4px 4px 0">{{ s }}</div>
+                {% endfor %}
+            </div>
+
+            <!-- Suggested Certs -->
+            <div class="card-glass" style="padding:24px">
+                <h3 style="font-size:16px;margin-bottom:16px">🎓 Suggested Certifications</h3>
+                {% for c in result.suggested_certs %}
+                <div class="chip green" style="margin:4px 4px 4px 0">{{ c }}</div>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+    </main>
+</div>
+{% endblock %}

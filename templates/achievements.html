@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}Achievements — HireSense AI{% endblock %}
+{% block content %}
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-label">Overview</div>
+            <a href="/dashboard" class="sidebar-link"><span class="icon">📊</span> Dashboard</a>
+            <a href="/achievements" class="sidebar-link active"><span class="icon">🏆</span> Achievements</a>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="page-head">
+            <div>
+                <h1>🏆 Your <span class="gradient-text">Achievements</span></h1>
+                <p>Unlock badges as you level up your career.</p>
+            </div>
+        </div>
+
+        <div class="badge-grid">
+            {% for key, name, icon, desc in badges %}
+            <div class="card-glass badge-card locked">
+                <div class="badge-icon">{{ icon }}</div>
+                <h5>{{ name }}</h5>
+                <p>{{ desc }}</p>
+                <div class="chip" style="margin-top:12px">🔒 Locked</div>
+            </div>
+            {% endfor %}
+        </div>
+    </main>
+</div>
+{% endblock %}

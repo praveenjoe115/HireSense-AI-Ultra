@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Recruiter Portal — HireSense AI{% endblock %}
+{% block content %}
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-label">Overview</div>
+            <a href="/dashboard" class="sidebar-link"><span class="icon">📊</span> Dashboard</a>
+        </div>
+        <div class="sidebar-section">
+            <div class="sidebar-label">AI Agents</div>
+            <a href="/resume-analyzer" class="sidebar-link"><span class="icon">📄</span> Resume Analyzer</a>
+            <a href="/interview-coach" class="sidebar-link"><span class="icon">🎤</span> Interview Coach</a>
+            <a href="/career-roadmap" class="sidebar-link"><span class="icon">🗺️</span> Career Roadmap</a>
+            <a href="/recruiter" class="sidebar-link active"><span class="icon">👔</span> Recruiter Portal</a>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="page-head">
+            <div>
+                <h1>👔 Recruiter <span class="gradient-text">Portal</span></h1>
+                <p>Enterprise-grade candidate evaluation with AI-powered hire recommendations.</p>
+            </div>
+        </div>
+
+        <div class="card-glass" style="padding:32px;margin-bottom:24px">
+            <form method="POST" enctype="multipart/form-data">
+                <div class="grid-2">
+                    <div>
+                        <label class="form-label">Candidate resume</label>
+                        <label class="file-drop">
+                            <input type="file" name="resume" accept=".pdf,.docx" hidden>
+                            <div class="file-drop-icon">📎</div>
+                            <div class="file-drop-text" style="font-weight:600;margin-bottom:4px">Drop candidate resume here</div>
+                            <div style="font-size:12px;color:var(--text-muted)">PDF or DOCX</div>
+                        </label>
+                    </div>
+                    <div>
+                        <div class="form-group">
+                            <label class="form-label">Role being hired for</label>
+                            <input type="text" name="target_role" class="form-control" value="Software Engineer">
+                        </div>
+                        <button type="submit" class="btn btn-primary" style="width:100%">⚡ Generate Evaluation</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+
+        {% if report %}
+        <!-- Recommendation Banner -->
+        {% set colors = {"strong_hire":"green","hire":"blue","borderline":"yellow","reject":"red"} %}
+        <div class="card-glass" style="padding:32px;margin-bottom:24px;text-align:center;border:1px solid var(--{{ colors[report.recommendation] }});background:linear-gradient(135deg, rgba(139,92,246,0.05), transparent)">
+            <div style="font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.15em;margin-bottom:8px">Final Recommendation</div>
+            <div style="font-size:48px;font-weight:800;letter-spacing:-0.03em" class="gradient-text">
+                {{ report.recommendation|replace('_',' ')|upper }}
+            </div>
+            <div style="margin-top:12px;color:var(--text-dim);font-size:14px">
+                {{ report.experience_level }} · {{ report.expected_salary_range }}
+            </div>
+            {% if report.suitable_roles %}
+            <div style="margin-top:16px">
+                {% for r in report.suitable_roles %}
+                <div class="chip" style="margin:4px">{{ r }}</div>
+                {% endfor %}
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Scorecards -->
+        <div class="grid-3" style="margin-bottom:24px">
+            {% set scores = [
+                ("Technical", report.technical_score),
+                ("Communication", report.communication_score),
+                ("Confidence", report.confidence_score),
+                ("Leadership", report.leadership_score),
+                ("Problem Solving", report.problem_solving_score),
+                ("ATS Score", report.ats_score)
+            ] %}
+            {% for label, val in scores %}
+            <div class="card-glass" style="padding:20px">
+                <div style="font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em">{{ label }}</div>
+                <div style="font-size:32px;font-weight:800;margin:8px 0" class="gradient-text">{{ "%.0f"|format(val) }}</div>
+                <div class="progress-bar"><div class="progress-fill" style="width:{{ val }}%"></div></div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="card-glass" style="padding:24px;border-left:3px solid var(--purple)">
+            <div style="font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:8px">AI Summary</div>
+            <p style="font-size:15px;line-height:1.7">{{ report.summary }}</p>
+        </div>
+        {% endif %}
+    </main>
+</div>
+{% endblock %}

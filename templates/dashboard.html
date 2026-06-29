@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+{% block title %}Dashboard — HireSense AI{% endblock %}
+{% block content %}
+<div class="app-shell">
+    <aside class="sidebar">
+        <div class="sidebar-section">
+            <div class="sidebar-label">Overview</div>
+            <a href="/dashboard" class="sidebar-link active"><span class="icon">📊</span> Dashboard</a>
+            <a href="/achievements" class="sidebar-link"><span class="icon">🏆</span> Achievements</a>
+        </div>
+        <div class="sidebar-section">
+            <div class="sidebar-label">AI Agents</div>
+            <a href="/resume-analyzer" class="sidebar-link"><span class="icon">📄</span> Resume Analyzer</a>
+            <a href="/interview-coach" class="sidebar-link"><span class="icon">🎤</span> Interview Coach</a>
+            <a href="/career-roadmap" class="sidebar-link"><span class="icon">🗺️</span> Career Roadmap</a>
+            <a href="/recruiter" class="sidebar-link"><span class="icon">👔</span> Recruiter Portal</a>
+        </div>
+    </aside>
+
+    <main class="main">
+        <div class="page-head">
+            <div>
+                <h1>Welcome back, <span class="gradient-text">{{ session.user_name.split()[0] }}</span></h1>
+                <p>Here's your career intelligence snapshot.</p>
+            </div>
+            <div style="display:flex;gap:12px">
+                <a href="/resume-analyzer" class="btn btn-primary">+ Analyze Resume</a>
+            </div>
+        </div>
+
+        <!-- XP / Level bar -->
+        <div class="card-glass" style="padding:20px;margin-bottom:24px;display:flex;align-items:center;gap:24px;flex-wrap:wrap">
+            <div style="display:flex;align-items:center;gap:16px">
+                <div style="width:56px;height:56px;border-radius:50%;background:var(--gradient-purple);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;box-shadow:0 0 24px var(--purple-glow)">
+                    {{ user.level }}
+                </div>
+                <div>
+                    <div style="font-size:12px;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.1em">Level {{ user.level }} · {{ user.xp }} XP</div>
+                    <div style="font-weight:600">Career Explorer</div>
+                </div>
+            </div>
+            <div style="flex:1;min-width:200px">
+                <div class="progress-bar" style="height:10px">
+                    <div class="progress-fill" style="width:{{ (user.xp % 1000) / 10 }}%"></div>
+                </div>
+                <div style="font-size:11px;color:var(--text-muted);margin-top:6px">{{ user.xp % 1000 }} / 1000 XP to Level {{ user.level + 1 }}</div>
+            </div>
+            <div style="text-align:center">
+                <div style="font-size:28px">🔥</div>
+                <div style="font-size:12px;color:var(--text-muted)">{{ user.streak }}-day streak</div>
+            </div>
+        </div>
+
+        <!-- Stats -->
+        <div class="stats-grid">
+            <div class="card-glass stat-card">
+                <div class="stat-label">Interviews</div>
+                <div class="stat-value" data-count="{{ interviews }}">{{ interviews }}</div>
+                <div class="stat-delta">↑ 12% this month</div>
+            </div>
+            <div class="card-glass stat-card">
+                <div class="stat-label">Resumes Analyzed</div>
+                <div class="stat-value" data-count="{{ resumes }}">{{ resumes }}</div>
+                <div class="stat-delta">↑ 8% this month</div>
+            </div>
+            <div class="card-glass stat-card">
+                <div class="stat-label">Roadmaps</div>
+                <div class="stat-value" data-count="{{ roadmaps }}">{{ roadmaps }}</div>
+                <div class="stat-delta">Active tracks</div>
+            </div>
+            <div class="card-glass stat-card">
+                <div class="stat-label">Achievements</div>
+                <div class="stat-value" data-count="{{ achievements }}">{{ achievements }}</div>
+                <div class="stat-delta">/ 6 badges</div>
+            </div>
+        </div>
+
+        <div class="grid-2">
+            <div class="card-glass" style="padding:24px">
+                <h3 style="font-size:16px;margin-bottom:20px">Interview distribution</h3>
+                {% set total = [mode_dist | sum(attribute='n'), 1] | max %}
+                {% for m in mode_dist %}
+                <div class="progress-wrap">
+                    <div class="progress-head">
+                        <span class="lbl" style="text-transform:capitalize">{{ m.mode }}</span>
+                        <span class="val">{{ m.n }}</span>
+                    </div>
+                    <div class="progress-bar">
+                        <div class="progress-fill" style="width:{{ (m.n / total) * 100 }}%"></div>
+                    </div>
+                </div>
+                {% else %}
+                <p style="color:var(--text-muted);font-size:14px;text-align:center;padding:40px 0">No interviews yet. <a href="/interview-coach" style="color:var(--purple)">Start one →</a></p>
+                {% endfor %}
+            </div>
+
+            <div class="card-glass" style="padding:24px">
+                <h3 style="font-size:16px;margin-bottom:20px">Quick actions</h3>
+                <div style="display:grid;gap:12px">
+                    <a href="/resume-analyzer" class="card-glass" style="padding:16px;display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--text)">
+                        <div style="font-size:24px">📄</div>
+                        <div><div style="font-weight:600;font-size:14px">Analyze a resume</div><div style="font-size:12px;color:var(--text-muted)">Get ATS score & improvement tips</div></div>
+                    </a>
+                    <a href="/interview-coach" class="card-glass" style="padding:16px;display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--text)">
+                        <div style="font-size:24px">🎤</div>
+                        <div><div style="font-weight:600;font-size:14px">Start mock interview</div><div style="font-size:12px;color:var(--text-muted)">Practice with AI coaching</div></div>
+                    </a>
+                    <a href="/career-roadmap" class="card-glass" style="padding:16px;display:flex;align-items:center;gap:14px;text-decoration:none;color:var(--text)">
+                        <div style="font-size:24px">🗺️</div>
+                        <div><div style="font-weight:600;font-size:14px">Generate roadmap</div><div style="font-size:12px;color:var(--text-muted)">Personalized learning path</div></div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}
